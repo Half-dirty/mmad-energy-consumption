@@ -1,6 +1,6 @@
 "use strict";
 const D=window.ENERGY_DATA, R=D.results, rows=D.rows, B=R.ols.extended.coefficients;
-const names=["Температура","Влажность","Ветер","Давление","sin часа","cos часа","Выходной"];
+const names=["Температура","Влажность","Ветер","Давление","Час (sin)","Час (cos)","Выходной"];
 const inputNames=["Температура наружного воздуха","Относительная влажность","Скорость ветра","Атмосферное давление"];
 const fields=["temperature_c","humidity_pct","wind_speed_ms","pressure_hpa"];
 const unit=["°C","%","м/с","гПа"], digits=[2,2,2,2];
@@ -18,9 +18,9 @@ const select=q("observation");rows.forEach((v,i)=>{const o=document.createElemen
 for(let i=0;i<24;i++){const o=document.createElement("option");o.value=i;o.textContent=String(i).padStart(2,"0")+":00";q("hour").append(o);}
 const inputs=fields.map((f,j)=>{const a=R.descriptive[f];const div=document.createElement("div");div.className="field";div.innerHTML=`<label for="x${j}">${inputNames[j]} <span id="v${j}"></span></label><input id="x${j}" type="range" min="${a.minimum}" max="${a.maximum}" step="any">`;q("inputs").append(div);return q("x"+j);});
 function table(id,headers,data){q(id).innerHTML="<thead><tr>"+headers.map(x=>`<th>${x}</th>`).join("")+"</tr></thead><tbody>"+data.map(r=>"<tr>"+r.map(x=>`<td>${x}</td>`).join("")+"</tr>").join("")+"</tbody>";}
-table("factor-table",["Фактор","r","Характер связи","t (класс.)","D, %","A","B","Эластичность"],R.pairs.map((v,i)=>[names[i],nf(v.r),Math.abs(v.r)<.1?"Очень слабая":(Math.abs(v.r)<.3?"Слабая":Math.abs(v.r)<.7?"Умеренная":"Сильная")+(v.r<0?", обратная":", прямая"),nf(v.t),nf(v.D_pct,2),nf(v.a),nf(v.b),v.elasticity===null?"—":nf(v.elasticity)]));
-table("models",["Модель","R² обучения","R² февраля","MAE февраля","CV R²","CV MAE"],R.models.map(v=>[v.name,nf(v.train.r2),nf(v.test.r2),nf(v.test.mae),nf(v.cv_r2),nf(v.cv_mae)]));
-table("sim",["ΔT, °C","МНК, кВт·ч","Среднее МК","P5","P95"],R.simulation.scenarios.map((v,i)=>[v.delta,nf(R.experiment.scenarios[i].energy,1),nf(v.mean,1),nf(v.p05,1),nf(v.p95,1)]));
+table("factor-table",["Фактор","Связь r","Направление и сила","Доля различий D, %"],R.pairs.map((v,i)=>[names[i],nf(v.r),Math.abs(v.r)<.1?"Очень слабая":(Math.abs(v.r)<.3?"Слабая":Math.abs(v.r)<.7?"Умеренная":"Сильная")+(v.r<0?", обратная":", прямая"),nf(v.D_pct,2)]));
+table("models",["Модель","R² 2021","R² февраля","MAE февраля","MAE пяти проверок"],R.models.map(v=>[v.name,nf(v.train.r2),nf(v.test.r2),nf(v.test.mae),nf(v.cv_mae)]));
+table("sim",["Изменение T, °C","Без отклонений","Расчёт 1","Расчёт 2","Расчёт 3","Среднее трёх"],R.simulation.scenarios.map(v=>[v.delta,nf(v.energy,2),...v.runs.map(x=>nf(x,2)),nf(v.mean,2)]));
 const ns="http://www.w3.org/2000/svg";
 function element(tag,attributes={},text){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attributes))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;return e;}
 
